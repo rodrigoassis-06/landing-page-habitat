@@ -9,6 +9,7 @@ import 'package:uniqswims_lp/features/home/widgets/closing_cta_section.dart';
 import 'package:uniqswims_lp/features/home/widgets/contact_section.dart';
 import 'package:uniqswims_lp/shared/app_bar_hide.dart';
 import 'package:uniqswims_lp/features/home/widgets/testimonials_section.dart';
+import 'package:uniqswims_lp/features/home/widgets/brand_reveal_section.dart';
 import 'package:uniqswims_lp/shared/footer.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -134,6 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ClosingCtaSection(onContactPressed: () => _scrollToKey(_contactKey)),
                 TestimonialsSection(sectionKey: _testimonialsKey),
                 ContactSection(sectionKey: _contactKey,),
+                const BrandRevealSection(),
                 Footer(
                   onManifestoPressed: () => _scrollToKey(_aboutKey),
                   onServicesPressed: () => _scrollToKey(_servicesKey),

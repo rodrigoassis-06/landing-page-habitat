@@ -1,8 +1,10 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:uniqswims_lp/l10n/app_localizations.dart';
 import 'package:uniqswims_lp/shared/animations/hover_scale.dart';
-import 'package:uniqswims_lp/shared/animations/reveal_on_scroll.dart';
+import 'package:uniqswims_lp/shared/animations/scroll_progress_builder.dart';
 
 class AboutSection extends StatelessWidget {
   final String? backgroundImage;
@@ -24,10 +26,41 @@ class AboutSection extends StatelessWidget {
       builder: (context, constraints) {
         final isMobile = constraints.maxWidth < 800;
 
+        final titleWidget = RepaintBoundary(
+          child: Text(
+            l10n.aboutTitle,
+            style: GoogleFonts.montserrat(
+              fontSize: isMobile ? 28 : 38,
+              fontWeight: FontWeight.w800,
+              color: const Color(0xFF111827),
+              height: isMobile ? 1.25 : 1.2,
+              letterSpacing: isMobile ? -0.3 : -0.5,
+            ),
+          ),
+        );
+
+        final bodyWidget = RepaintBoundary(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.aboutDesc1,
+                style: GoogleFonts.inter(
+                  fontSize: isMobile ? 16 : 17,
+                  color: const Color(0xFF374151),
+                  height: isMobile ? 1.6 : 1.65,
+                ),
+              ),
+              SizedBox(height: isMobile ? 28 : 32),
+              _buildButton(context, l10n),
+            ],
+          ),
+        );
+
         return Container(
           key: sectionKey,
           width: double.infinity,
-          color: Colors.white, // Fundo Branco
+          color: Colors.white,
           padding: EdgeInsets.symmetric(
             vertical: isMobile ? 56 : 100,
             horizontal: isMobile ? 24 : 48,
@@ -35,86 +68,60 @@ class AboutSection extends StatelessWidget {
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1200),
-              child: RevealOnScroll(
-                child: isMobile
-                    ? _buildMobileLayout(context, l10n)
-                    : _buildDesktopLayout(context, l10n),
+              child: ScrollProgressBuilder(
+                builder: (context, progress, _) {
+                  if (isMobile) {
+                    final titleT = scrollInterval(progress, 0.05, 0.36);
+                    final bodyT = scrollInterval(progress, 0.12, 0.44);
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Transform.translate(
+                          offset: Offset(0, lerpDouble(20, 0, titleT)!),
+                          child: titleWidget,
+                        ),
+                        const SizedBox(height: 20),
+                        Transform.translate(
+                          offset: Offset(0, lerpDouble(26, 0, bodyT)!),
+                          child: bodyWidget,
+                        ),
+                      ],
+                    );
+                  }
+
+                  final leftT = scrollInterval(progress, 0.06, 0.40);
+                  final rightT = scrollInterval(progress, 0.12, 0.46);
+                  final parallaxLeftY = lerpDouble(22, -12, progress)!;
+                  final parallaxRightY = lerpDouble(36, -20, progress)!;
+
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 6,
+                        child: Transform.translate(
+                          offset:
+                              Offset(lerpDouble(-24, 0, leftT)!, parallaxLeftY),
+                          child: titleWidget,
+                        ),
+                      ),
+                      const SizedBox(width: 64),
+                      Expanded(
+                        flex: 5,
+                        child: Transform.translate(
+                          offset: Offset(
+                              lerpDouble(24, 0, rightT)!, parallaxRightY),
+                          child: bodyWidget,
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
           ),
         );
       },
-    );
-  }
-
-  Widget _buildDesktopLayout(BuildContext context, AppLocalizations l10n) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Lado Esquerdo: Título
-        Expanded(
-          flex: 6,
-          child: Text(
-            l10n.aboutTitle,
-            style: GoogleFonts.montserrat(
-              fontSize: 38,
-              fontWeight: FontWeight.w800,
-              color: const Color(0xFF111827),
-              height: 1.2,
-              letterSpacing: -0.5,
-            ),
-          ),
-        ),
-        const SizedBox(width: 64),
-        // Lado Direito: Texto Descritivo + Botão
-        Expanded(
-          flex: 5,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.aboutDesc1,
-                style: GoogleFonts.inter(
-                  fontSize: 17,
-                  color: const Color(0xFF374151),
-                  height: 1.65,
-                ),
-              ),
-              const SizedBox(height: 32),
-              _buildButton(context, l10n),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildMobileLayout(BuildContext context, AppLocalizations l10n) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l10n.aboutTitle,
-          style: GoogleFonts.montserrat(
-            fontSize: 28,
-            fontWeight: FontWeight.w800,
-            color: const Color(0xFF111827),
-            height: 1.25,
-            letterSpacing: -0.3,
-          ),
-        ),
-        const SizedBox(height: 20),
-        Text(
-          l10n.aboutDesc1,
-          style: GoogleFonts.inter(
-            fontSize: 16,
-            color: const Color(0xFF374151),
-            height: 1.6,
-          ),
-        ),
-        const SizedBox(height: 28),
-        _buildButton(context, l10n),
-      ],
     );
   }
 

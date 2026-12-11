@@ -1,6 +1,9 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/material.dart';
 import 'package:carousel_slider_plus/carousel_slider_plus.dart';
 import 'package:uniqswims_lp/l10n/app_localizations.dart';
+import 'package:uniqswims_lp/shared/animations/scroll_progress_builder.dart';
 
 class TestimonialsSection extends StatelessWidget {
   final Key? sectionKey;
@@ -29,48 +32,80 @@ class TestimonialsSection extends StatelessWidget {
       final isMobile = maxWidth < 600;
       final carouselHeight = isMobile ? 260.0 : 340.0;
 
+      final headerWidget = RepaintBoundary(
+        child: Column(
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                width: 64,
+                height: 4,
+                color: cs.onSurface,
+                margin: const EdgeInsets.only(bottom: 12),
+              ),
+            ),
+            Text(
+              l10n.testimonialsTitle,
+              style: (tt.headlineMedium ??
+                      const TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                      ))
+                  .copyWith(color: cs.onSurface),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      );
+
+      final carouselWidget = RepaintBoundary(
+        child: CarouselSlider.builder(
+          itemCount: testimonials.length,
+          itemBuilder: (context, index, realIndex) {
+            final testimonial = testimonials[index];
+            return _buildTestimonialCard(context, testimonial, cs, tt);
+          },
+          options: CarouselOptions(
+            autoPlay: true,
+            enlargeCenterPage: true,
+            aspectRatio: 16 / 9,
+            height: carouselHeight,
+            enableInfiniteScroll: true,
+            viewportFraction: isMobile ? 0.9 : 0.6,
+          ),
+        ),
+      );
+
       return Container(
         key: sectionKey,
         width: double.infinity,
-        color: cs.background,
+        color: cs.surface,
         padding: EdgeInsets.symmetric(
           vertical: isMobile ? 28 : 64,
           horizontal: isMobile ? 20 : 48,
         ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1200),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // small underline + title
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Container(width: 64, height: 4, color: cs.onSurface, margin: const EdgeInsets.only(bottom: 12)),
-              ),
-              Text(
-                l10n.testimonialsTitle,
-                style: (tt.headlineMedium ?? const TextStyle(fontSize: 28, fontWeight: FontWeight.bold))
-                    .copyWith(color: cs.onSurface),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 20),
+          child: ScrollProgressBuilder(
+            builder: (context, progress, _) {
+              final headerT = scrollInterval(progress, 0.05, 0.34);
+              final bodyT = scrollInterval(progress, 0.12, 0.44);
 
-              CarouselSlider.builder(
-                itemCount: testimonials.length,
-                itemBuilder: (context, index, realIndex) {
-                  final testimonial = testimonials[index];
-                  return _buildTestimonialCard(context, testimonial, cs, tt);
-                },
-                options: CarouselOptions(
-                  autoPlay: true,
-                  enlargeCenterPage: true,
-                  aspectRatio: 16 / 9,
-                  height: carouselHeight,
-                  enableInfiniteScroll: true,
-                  viewportFraction: isMobile ? 0.9 : 0.6,
-                ),
-              ),
-            ],
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Transform.translate(
+                    offset: Offset(0, lerpDouble(18, 0, headerT)!),
+                    child: headerWidget,
+                  ),
+                  const SizedBox(height: 20),
+                  Transform.translate(
+                    offset: Offset(0, lerpDouble(24, 0, bodyT)!),
+                    child: carouselWidget,
+                  ),
+                ],
+              );
+            },
           ),
         ),
       );

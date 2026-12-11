@@ -113,17 +113,6 @@ class Footer extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Habitat Logo (apenas o texto limpo, sem ícones nos lados)
-        Text(
-          'Habitat',
-          style: GoogleFonts.syne(
-            fontSize: 26,
-            fontWeight: FontWeight.w800,
-            color: Colors.white,
-            letterSpacing: -0.3,
-          ),
-        ),
-        const SizedBox(height: 18),
         Text(
           '@ Habitat - 2026.\nTodos os direitos reservados',
           style: GoogleFonts.inter(
@@ -261,12 +250,12 @@ class Footer extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 18),
-        _PillButton(
+        _FooterTextLink(
           label: 'Agendar um orçamento',
           onTap: onScheduleBudgetPressed ?? onContactPressed,
         ),
         const SizedBox(height: 12),
-        _PillButton(
+        _FooterTextLink(
           label: 'Faça parte do time',
           onTap: onJoinTeamPressed ?? () => _openUrl('mailto:contato@habitatmedia.com.br?subject=Faca%20parte%20do%20time'),
         ),
@@ -315,7 +304,7 @@ class _FooterTextLinkState extends State<_FooterTextLink> {
   }
 }
 
-// Widget auxiliar: Ícone social em container arredondado
+// Widget auxiliar: Ícone social limpo (sem caixa/borda)
 class _SocialIconButton extends StatefulWidget {
   final dynamic icon;
   final String tooltip;
@@ -344,86 +333,13 @@ class _SocialIconButtonState extends State<_SocialIconButton> {
         message: widget.tooltip,
         child: GestureDetector(
           onTap: widget.onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: _isHovered ? const Color(0xFF262626) : const Color(0xFF141414),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: _isHovered ? const Color(0xFF4DB8FF).withOpacity(0.6) : Colors.white.withOpacity(0.12),
-                width: 1,
-              ),
-            ),
-            child: Center(
-              child: FaIcon(
-                widget.icon,
-                size: 14,
-                color: _isHovered ? const Color(0xFF4DB8FF) : Colors.white,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// Widget auxiliar: Botão arredondado estilo Pill
-class _PillButton extends StatefulWidget {
-  final String label;
-  final VoidCallback? onTap;
-
-  const _PillButton({
-    super.key,
-    required this.label,
-    this.onTap,
-  });
-
-  @override
-  State<_PillButton> createState() => _PillButtonState();
-}
-
-class _PillButtonState extends State<_PillButton> {
-  bool _isHovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          decoration: BoxDecoration(
-            color: _isHovered ? const Color(0xFF222222) : const Color(0xFF141414),
-            borderRadius: BorderRadius.circular(50),
-            border: Border.all(
-              color: _isHovered ? const Color(0xFF4DB8FF).withOpacity(0.6) : Colors.white.withOpacity(0.18),
-              width: 1,
-            ),
-            boxShadow: _isHovered
-                ? [
-                    BoxShadow(
-                      color: const Color(0xFF4DB8FF).withOpacity(0.15),
-                      blurRadius: 10,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : [],
-          ),
-          child: Center(
-            child: Text(
-              widget.label,
-              style: GoogleFonts.inter(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
+          behavior: HitTestBehavior.opaque,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+            child: FaIcon(
+              widget.icon,
+              size: 16,
+              color: _isHovered ? const Color(0xFF4DB8FF) : Colors.white,
             ),
           ),
         ),
